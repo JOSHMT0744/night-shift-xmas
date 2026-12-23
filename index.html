@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The night shift</title>
+<meta name="description" content="Two foxes. One elf. Zero budget for security. Set your traps.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3b0716">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Incoming transmission: North Pole">
+<meta property="og:description" content="Two foxes. One elf. Zero budget for security. Set your traps.">
+<meta property="og:image" content="https://night-shift-xmas.vercel.app/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%233b0716'/%3E%3Cpath d='M16 4 27 25H5z' fill='%238fe6b4'/%3E%3Cpath d='M14 25h4v4h-4z' fill='%23ffc94d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#3b0716;--deep:#28030d;--ink:#ffeedd;--gold:#ffc94d;--mint:#8fe6b4;--ice:#b4dcff;--rose:#ff8f8f;--dim:#c98f96}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Mono",Menlo,Consolas,monospace;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:0;border-radius:4px;background:var(--gold);color:#28030d;font-weight:600;cursor:pointer}
+button.q{background:#5b1426;color:var(--ink);font-weight:400}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.g{color:var(--gold)}.m{color:var(--mint)}.i{color:var(--ice)}.r{color:var(--rose)}.d{color:var(--dim)}
+[hidden]{display:none!important}
+</style></head><body>
+<style>
+#app{height:100%;max-width:760px;margin:auto;display:flex;flex-direction:column;padding:0 16px}
+header{display:flex;justify-content:space-between;align-items:center;min-height:52px;color:var(--dim);font-size:14px}
+header button{min-width:44px;background:none;color:var(--dim);font-weight:400;padding:8px 0}
+h1{font-size:14px;font-weight:400;margin:0}
+#film{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+#stage{flex:1 1 0;max-height:560px;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}
+#art{flex:none;margin:0;font-family:inherit;line-height:1.2;white-space:pre;cursor:pointer}
+#cap{min-height:5em;margin:8px 0;font-size:17px;text-align:center;text-wrap:balance}
+#cap b{display:block;font-size:clamp(24px,7vw,36px);line-height:1.15;color:var(--gold);margin-bottom:8px;overflow-wrap:anywhere}
+#acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:64px;padding-bottom:20px}
+#acts.pick{flex-direction:column}
+#acts.pick button{text-align:left}
+#acts small{display:block;font-weight:400;font-size:14px}
+</style>
+<div id="app">
+<header><h1>dot@northpole:~/night-shift</h1><button id="snd" aria-pressed="false">Sound off</button></header>
+<main id="film">
+  <div id="stage"><pre id="art" aria-hidden="true"></pre></div>
+  <p id="cap" aria-live="polite">Incoming transmission from the North Pole.</p>
+  <div id="acts"></div>
+</main>
+</div>
+<script>
+/* ---------- Personalise here ---------- */
+// Add a name to the end of the link: /Sam or /Mary-Ann-and-Joe (#Sam works too)
+const MESSAGE = 'May your builds be green, and your pudding stay out of the hands of foxes.';
+/* -------------------------------------- */
+{
+const who=()=>{let h=location.hash.slice(1)||location.pathname.split('/').pop().replace(/^index\.html$/,'');try{h=decodeURIComponent(h)}catch(e){}
+  return h.replace(/[-_+\s]+/g,' ').replace(/[^\p{L}\p{M}\p{N} '’.&]/gu,'').trim().slice(0,30).replace(/(^| )(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ And /g,' and ')};
+const $=i=>document.getElementById(i), W=42, H=20;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let buf,col;
+const wipe=()=>{buf=Array.from({length:H},()=>Array(W).fill(' '));col=Array.from({length:H},()=>Array(W).fill(''))};
+// spaces are see-through; use _ in sprites for ground, ` for a solid blank
+const put=(x,y,s,c='')=>{x=Math.round(x);y=Math.round(y);String(s).split('\n').forEach((l,j)=>[...l].forEach((ch,i)=>{
+  const X=x+i,Y=y+j;if(ch===' '||X<0||X>=W||Y<0||Y>=H)return;buf[Y][X]=ch==='`'?'\u00a0':ch;col[Y][X]=c}))};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const paint=()=>{$('art').innerHTML=buf.map((r,y)=>{let h='',x=0;while(x<W){const c=col[y][x];let s='';while(x<W&&col[y][x]===c)s+=r[x++];h+=c?`<span class="${c}">${esc(s)}</span>`:esc(s)}return h}).join('\n')};
+const fit=()=>{const b=$('stage').getBoundingClientRect();if(!b.width)return;const a=$('art');a.style.fontSize='20px';const r=a.getBoundingClientRect();if(!r.width)return;
+  a.style.fontSize=Math.min(20*b.width/r.width,20*b.height/r.height,24)*.99+'px'};
+
+/* sound */
+let ac,on=false,step=0,timer;
+const tone=(f,d,t='square',v=.035,to)=>{if(!on||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start();o.stop(n+d)};
+// Jingle Bells chorus (1857): note, eighths
+const N={C:523,D:587,E:659,F:698,G:784},tune='E2E2E4E2E2E4E2G2C3D1E8F2F2F3F1F2E2E2E1E1E2D2D2E2D4G4'.match(/../g);
+const play=()=>{clearTimeout(timer);if(!on)return;const[n,l]=tune[step++%tune.length];if(!document.hidden)tone(N[n]/2,l*.14,'triangle',.05);timer=setTimeout(play,l*150)};
+const sound=v=>{on=v;if(v){try{ac=ac||new AudioContext();ac.resume()}catch(e){on=false}play()}else clearTimeout(timer);$('snd').textContent=on?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',on)};
+$('snd').onclick=()=>sound(!on);
+const bonk=()=>tone(300,.4,'sawtooth',.06,50),whee=()=>tone(300,.9,'square',.04,1400),pew=()=>tone(900,.15,'square',.04,120);
+
+/* sprites */
+const FOX=e=>`/\\_/\\\n\\${e}/\n\`)v(\n / \\~`;
+const DOT=a=>`  /*\n (")\n ${a?'\\|/':'<|>'}\n / \\`;
+const PUD='     _%_\n   .~~~~~.\n  /~`~~~`~\\\n (``o```o``)\n (`o``o``o`)\n  \\_______/';
+const TREE='      *\n     /o\\\n    /_*_\\\n   /_o__*\\\n  /*___o__\\\n /__o___*__\\\n     |_|';
+const NET='xXxXxXxXxXxXx\nXxXxXxXxXxXxX\nxXxXxXxXxXxXx\nXxXxXxXxXxXxX';
+const SLEIGH=" ,, ,, ,,   __\n '> '> '>--\\__\\o\n /\\ /\\ /\\  =====>";
+
+const flakes=Array.from({length:34},(_,i)=>[(i*37)%W,(i*53)%H,.6+(i%5)*.35]);
+const snow=t=>flakes.forEach(([x,y,v],i)=>{const Y=Math.floor((y+(still?0:t)*v*2)%H);if(buf[Y][x]===' ')put(x,Y,i%3?'.':'*','d')});
+const dot=(x,y,a)=>put(x,y,DOT(a),'m');
+const fox=(x,y,e,c)=>put(x,y,FOX(e),c);
+const foxes=(x,y,t,e='o.o')=>{const b=Math.floor(t*6)%2;fox(x,y-b,e,'r');fox(x+7,y-1+b,e==='o.o'?'-.-':e,'g')};
+
+const outside=(t,busy)=>{put(4,1,' _.\n(  `\n `-\'','g');put(0,17,'_'.repeat(W));put(0,18,'  .     .   .      .    .     .    .   ','d');
+  put(20,8,'      ______||_\n     /`````````\\\n    /```````````\\\n   /_____________\\\n    |```````````|\n    |```````````|\n    |```````````|\n    |```````````|\n    |___________|');
+  put(27,13,'[#]','g');put(33,13,'[#]','g');put(30,15,'.-.\n| |','r');
+  if(!busy)put(3,12,'   ^\n  /_\\\n /___\\\n/_____\\\n   |','m')};
+const roof=()=>{put(0,16,'='.repeat(W),'r');put(0,17,'\\_/'.repeat(14),'d');put(0,18,'_/`'.repeat(14),'d');put(30,12,'.____.\n|_|__|\n|__|_|\n|_|__|');put(3,1,'*         .        *\n      .        *','d')};
+const hall=()=>{put(0,16,'_'.repeat(W));put(0,17,'/_'.repeat(21),'d');put(1,8,'.----.\n|````|\n|````|\n|```o|\n|````|\n|````|\n|````|\n|````|','d');
+  put(11,3,'.------.\n|`HO```|\n|``HO``|\n\'------\'','g');put(24,3,'.-----.\n|`<3``|\n|`RUD`|\n\'-----\'','i');put(0,1,'~o~~*~'.repeat(7),'m')};
+const server=t=>{put(0,11,'_'.repeat(W));put(0,16,'_'.repeat(W));for(let k=0;k<4;k++){const x=1+k*9;put(x,3,'.-----.\n'+'|`````|\n'.repeat(7)+"'-----'",'d');
+  for(let r=0;r<7;r++)for(let q=0;q<4;q++){const s=Math.sin(k*9+r*5+q*3+Math.floor((still?0:t)*4)*(1+(r+q)%3));put(x+2+q,4+r,s>.2?'o':'.',s>.2?(q%2?'m':'g'):'d')}}};
+const BG=[roof,hall,server];
+
+/* traps: type, name, code, dignity, line */
+const PLACE=['the roof','the hallway','the server room'];
+const TRAPS=[
+ [['drop','Pudding, 40 kg','drop pudding',28,'The pudding was made in 2011. It has only got stronger.',PUD],
+  ['slip','Ice the tiles','freeze roof',22,'Zero friction. Zero dignity. Decent form on the landing.'],
+  ['blast','Snow cannon','cat /dev/snow',25,'Grep asked for a white Christmas. He did not specify a speed.','**.*']],
+ [['drop','Tinsel net','drop tinsel',27,'They will be finding tinsel until August.',NET],
+  ['slip','4,000 loose baubles','seq 4000 | xargs bauble',24,'Sed has now touched every wall in the building.'],
+  ['blast','Sprout cannon','fire --sprouts',30,'Nobody was going to eat them anyway.','@@o@']],
+ [['drop','The office tree','timber',32,'If a tree falls on two foxes, it does make a sound.',TREE],
+  ['slip','Six robot vacuums','roomba --swarm',23,'Collected: dust, crumbs, two foxes.'],
+  ['blast','Fans at 100% plus glitter','fan 100 < glitter',27,'Glitter is forever. The foxes sparkle in court.','+*.x']]];
+const score=p=>{const s=p.map((v,i)=>TRAPS[i][v]);return s.reduce((a,b)=>a+b[3],0)+(s.every(z=>z[0]===s[0][0])?10:0)};
+
+const trapScene=(i,v)=>{const T=TRAPS[i][v],[type,,code,,line,obj]=T;let hit=false;const fire=f=>{if(!hit){hit=true;f()}};
+ return{d:7.2,caps:[[0,`Grep and Sed reach ${PLACE[i]}.`],[1.9,`$ trap '${code}' FOX`],[3.7,line]],draw(t){BG[i](t);if(i===0)snow(t);
+  const w=Math.min(t/1.9,1)*22-13,u=t-1.9;
+  if(u<0){foxes(w,12,t);if(type==='blast')put(28,i?13:9,'=[__]\n  oo','i');dot(36,i?12:12,0);return}
+  if(type==='drop'){const ow=Math.max(...obj.split('\n').map(l=>l.length)),oh=obj.split('\n').length,y=Math.min(-oh+u*u*70,16-oh);
+   if(y<16-oh)foxes(9,12,0,'O.O');else{fire(bonk);put(5,15,'_/x.x\\','r');put(9+ow,15,'/x.x\\_','g');if(u<1.6)put(14,i?8:6,'``B`O`N`K`!``','g')}
+   put(9,y,obj,i===0?'g':'m');dot(36,12,u>.6)}
+  else if(type==='slip'){fire(whee);const x=9+u*u*16,spin=['o.o','O_O','@.@','x_x'][Math.floor(u*9)%4];
+   for(let k=0;k<14;k++)put((k*5+Math.floor(u*(k%3)*9))%34,15,i===0?'-':i===1?'o':'n',['i','r','m'][k%3]);
+   if(x<W+14){const f=Math.floor(u*9)%2;f?put(x,13,`~~>>\\${spin}/`,'r'):fox(x,12,spin,'r');f?fox(x-8,12,spin,'g'):put(x-9,14,`~>>\\${spin}/`,'g')}
+   else if(u<3)put(24,i?8:6,'``C`R`A`S`H`!``','g');dot(36,x>26&&x<50?8:12,u>.3)}
+  else{fire(pew);const cy=i?13:9;put(28,cy,'=[__]\n  oo','i');if(u<2.6&&Math.floor(u*8)%2)pew();
+   if(u<3)for(let k=0;k<40;k++){const a=u*42-k*2.2;if(a>0&&a<40)put(27-a,cy+((k*7)%7-3)*a/16+(i?0:a/9),obj[k%4],['','m','i','g'][i===1?1:k%4])}
+   const x=9-Math.max(0,u-.5)**2*9;if(x>-16)foxes(x,12,u*2,u>.4?'>.<':'O.O');if(u>1.6&&u<3.4)put(2,i?8:5,'``S`P`L`A`T`!``','g');dot(36,12,u>.5)}
+ }}};
+
+const INTRO=[
+ {d:6.5,caps:[[0,'North Pole, 24 December. The whole company is out on delivery.'],[3.6,'Well. Nearly the whole company.']],draw(t){outside(t);put(-16+t*10,2+Math.sin(t*2),SLEIGH,'i');snow(t)}},
+ {d:6.5,caps:[[0,'This is Dot. Shortest elf, longest shift.'],[3.2,'One job: keep the Nice List online until morning.']],draw(t){server(t);dot(17,12,t%2>1.4);put(23,14,' ))\n[_]D','i');if(t>.6&&t<3.2)put(14,10,'``"zzz..."``');if(t>3.2)put(10,10,'``"99.9%`uptime"``')}},
+ {d:7,caps:[[0,'Then: footprints.'],[2.2,'Grep and Sed. Two foxes, no plan, and a very large sack.'],[5,'They want the Nice List. And the pudding.']],draw(t){outside(t,1);const x=Math.min(-14+t*7,9);foxes(x,13,x<9?t:0);snow(t);if(t>5)put(3,7,'"psst. use the roof."')}},
+ {d:5.5,caps:[[0,'Dot has no guards, no phone signal and one shell command.'],[3,'Fortunately, the command is trap.']],draw(t){server(t);dot(18,12,1);put(8,6,'.-----------------------.\n|```$`man`trap``````````|\n\'-----------------------\'','g')}}];
+const OUTRO=[{d:7.5,caps:[[0,'06:00. The sleigh is back. The Nice List is safe.'],[3.4,'The foxes have been offered jobs in security.']],draw(t){outside(t,1);const x=Math.max(W-t*12,3);put(x,2,SLEIGH,'i');dot(15,13,t%1>.5);foxes(1,13,0,t>3.4?'^.^':'x.x');snow(t)}}];
+
+/* player */
+let queue=[],si=0,T=0,last=0,cap='',done=null,acc=1;
+const say=s=>{if(s!==cap){cap=s;$('cap').textContent=s}};
+const acts=(list,pick)=>{const a=$('acts');a.className=pick?'pick':'';a.replaceChildren(...list.map(([n,fn,sub,q])=>{const b=document.createElement('button');b.textContent=n;if(q)b.className='q';if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=fn;return b}));requestAnimationFrame(fit)};
+const run=(q,fn)=>{queue=q;si=0;T=0;done=fn;acts([['Skip scene',next,'',1]])};
+const next=()=>{if(!done)return;T=0;if(++si>=queue.length){const f=done;done=null;f()}};
+$('art').onclick=next;
+let idle=t=>{outside(t);snow(t);put(13,5,'T H E   N I G H T','g');put(16,6,'S H I F T','g')};
+const frame=n=>{const dt=Math.min((n-last)/1000,.2);last=n;T+=dt;acc+=dt;
+ if(acc>(still?.4:.07)){acc=0;wipe();if(done){const s=queue[si];if(T>s.d)next();const c=done?queue[si]:null;if(c){for(const[a,x]of c.caps)if(T>=a)var line=x;say(line);c.draw(T)}else idle(T)}else idle(T);paint()}
+ requestAnimationFrame(frame)};
+
+let picks=[],started=false;
+const begin=s=>{started=true;sound(s);run(INTRO,()=>{picks=[];choose()})};
+const choose=()=>{const i=picks.length;idle=t=>{BG[i](t);if(!i)snow(t);dot(19,12,t%2>1)};say(`Set a trap for ${PLACE[i]} (${i+1} of 3).`);
+ acts(TRAPS[i].map(([,n,c],v)=>[n,()=>{picks.push(v);tone(660,.12);picks.length<3?choose():run([0,1,2].map(k=>trapScene(k,picks[k])).concat(OUTRO,scoreScene()),finale)},`trap '${c}' FOX`]),1)};
+const verdict=s=>s>=97?'Perfect. The other 3% was never there.':s>=90?'Santa has seen the footage twice.':s>=80?'The foxes have asked for a lawyer.':'The foxes left a three-star review.';
+// everyone gathers round the tree
+const party=t=>{const cx=20,tw=still?0:Math.floor(t*3);
+ put(0,16,'_'.repeat(W));put(cx-1,0,'\\|/','g');put(cx-1,1,'-*-','g');
+ for(let i=0;i<12;i++)for(let k=-i;k<=i;k++){const n=(i*7+k*5+70)%9,lit=(n+tw+i)%4;
+  if(i&&n===0)put(cx+k,2+i,lit?'o':'O',['g','r','i',''][lit]);else if(i&&n===4)put(cx+k,2+i,'~','g');else put(cx+k,2+i,k===-i?'/':k===i&&i?'\\':'*','m')}
+ put(cx-1,14,'|||\n|||\n|_|','r');
+ put(11,14,'.-+-.\n|_|_|','i');put(25,14,'.-+-.\n|_|_|','g');
+ foxes1(1,t,'r');foxes1(32,t+.5,'g');dot(37,12,t%1>.5);snow(t)};
+const foxes1=(x,t,c)=>fox(x,12-(still?0:Math.floor(t*2)%2),'^.^',c);
+const scoreScene=()=>{const s=score(picks);return{d:5,caps:[[0,verdict(s)]],draw(t){outside(t,1);put(12,2,'.---------------------.\n|`````````````````````|\n|`````````````````````|\n|`````````````````````|\n\'---------------------\'','g');put(15,3,'FOX DIGNITY LOST');put(21,5,s+' %','g');foxes(2,13,t,'x.x');dot(15,13,t%1>.5);snow(t)}}};
+let ended=false;
+const greet=()=>{const n=who(),b=document.createElement('b');b.textContent='Merry Christmas'+(n?', '+n:'')+'!';cap='';$('cap').replaceChildren(b,MESSAGE)};
+const finale=()=>{ended=true;idle=party;greet();[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.5,'triangle',.07),i*140));
+ const s=score(picks);acts([['Copy my score',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(`🦊 I removed ${s}% of the foxes' dignity on the North Pole night shift. Beat that.`);b.textContent='Copied, paste it in the chat'}catch(_){b.textContent=`Score: ${s}%`}}],['Set new traps',()=>{ended=false;picks=[];choose()},'',1]])};
+const hello=()=>{if(ended)greet();else if(!started)say(`Incoming transmission from the North Pole${who()?' for '+who():''}.`)};
+addEventListener('hashchange',hello);hello();
+
+wipe();idle(0);paint();acts([['Play with sound',()=>begin(true)],['Play muted',()=>begin(false),'',1]]);
+document.fonts?.ready.then(fit);const ro=new ResizeObserver(fit);ro.observe($('stage'));requestAnimationFrame(frame);
+}
+</script>
+</body></html>
